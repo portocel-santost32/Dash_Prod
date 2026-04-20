@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Alinhamento de Cálculo de Produtividade - Santos</title>
+<style>
+:root {
+  --navy:#0B3A53; --teal:#1FA6B6; --lime:#9CCB3B; --blue:#4FB6D3;
+  --bg:#F5FAFC; --panel:#FFFFFF; --line:#D8E6EC; --text:#17384A; --muted:#6E818D;
+  --danger:#B23B3B; --success:#6C8D1E;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--text); background:
+  radial-gradient(1100px 460px at 100% 100%, rgba(31,166,182,.08), transparent 55%),
+  radial-gradient(700px 260px at 0% 0%, rgba(79,182,211,.10), transparent 42%),
+  linear-gradient(180deg, #f9fcfd 0%, #eef6f9 100%);
+}
+body::before, body::after {
+  content:""; position:fixed; pointer-events:none; z-index:0;
+  width:34vw; height:34vw; border-radius:50%; opacity:.11; filter:blur(1px);
+}
+body::before { top:-18vw; left:-10vw; background:
+  repeating-radial-gradient(circle at 60% 65%, transparent 0 7px, rgba(31,166,182,.65) 8px 10px),
+  radial-gradient(circle at 60% 65%, rgba(79,182,211,.22), transparent 45%);
+}
+body::after { right:-16vw; bottom:-16vw; background:
+  repeating-radial-gradient(circle at 35% 35%, transparent 0 8px, rgba(76,182,211,.55) 9px 11px),
+  radial-gradient(circle at 35% 35%, rgba(156,203,59,.16), transparent 45%);
+}
+.container { position:relative; z-index:1; max-width:1360px; margin:0 auto; padding:28px 24px 40px; }
+.hero {
+  display:flex; align-items:flex-end; justify-content:space-between; gap:18px; margin-bottom:18px;
+}
+.hero-copy { max-width:720px; }
+.eyebrow {
+  display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:999px;
+  background:rgba(11,58,83,.06); color:var(--navy); font-size:12px; font-weight:700; letter-spacing:.03em;
+  text-transform:uppercase; margin-bottom:12px;
+}
+.eyebrow::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--teal); }
+h1 { margin:0; font-size:34px; line-height:1.08; color:var(--navy); }
+.subtitle { margin:10px 0 0; color:var(--muted); font-size:14px; line-height:1.45; max-width:680px; }
+.filters { display:flex; gap:12px; flex-wrap:wrap; align-items:stretch; justify-content:flex-end; }
+.filter {
+  background:rgba(255,255,255,.9); border:1px solid var(--line); border-radius:16px; padding:10px 12px; min-width:230px;
+  box-shadow:0 8px 20px rgba(11,58,83,.04);
+}
+.filter label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:700; letter-spacing:.03em; }
+.filter select { width:100%; border:none; background:transparent; font-size:15px; color:var(--text); outline:none; }
+.action-button {
+  min-width:170px; min-height:58px; border-radius:16px; padding:0 18px; font-size:13px; font-weight:700; cursor:pointer;
+  box-shadow:0 8px 20px rgba(11,58,83,.06);
+}
+.action-button.primary { border:1px solid rgba(31,166,182,.24); background:var(--navy); color:#fff; }
+.action-button.primary:hover { background:#0F4C69; }
+.action-button.secondary { border:1px solid var(--line); background:rgba(255,255,255,.92); color:var(--text); }
+.action-button.secondary:hover { border-color:rgba(31,166,182,.4); color:var(--navy); }
+.grid-kpi {
+  position:sticky; top:0; z-index:10; display:grid; gap:12px;
+  margin:0 0 18px; padding:8px 0 12px; background:rgba(245,250,252,.82); backdrop-filter:blur(8px);
+}
+.grid-kpi.mode-consolidated { grid-template-columns:1.55fr repeat(5,minmax(0,1fr)); }
+.grid-kpi.mode-vessel { grid-template-columns:1.55fr repeat(6,minmax(0,1fr)); }
+.card {
+  background:rgba(255,255,255,.94); border:1px solid var(--line); border-radius:20px; padding:14px 16px;
+  box-shadow:0 8px 20px rgba(11,58,83,.045);
+}
+.card.featured { background:linear-gradient(180deg, rgba(11,58,83,.98) 0%, rgba(15,76,105,.98) 100%); border-color:rgba(255,255,255,.08); }
+.card.featured .kpi-title, .card.featured .kpi-note, .card.featured .kpi-sub { color:rgba(255,255,255,.78); }
+.card.featured .kpi-value { color:#fff; font-size:34px; }
+.card.featured .delta { color:#DFF5F9; }
+.kpi-title { color:var(--muted); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; line-height:1.2; }
+.kpi-sub { margin-top:8px; font-size:12px; color:var(--muted); }
+.kpi-value { margin-top:8px; font-size:26px; color:var(--navy); font-weight:700; }
+.grid-kpi .card:not(.featured) { display:flex; flex-direction:column; min-height:112px; min-width:0; }
+.card:not(.featured) .kpi-value { flex:1; display:flex; align-items:center; justify-content:center; text-align:center; margin-top:0; }
+.kpi-note { margin-top:6px; font-size:12px; color:var(--teal); }
+.delta { font-size:13px; font-weight:700; }
+.section-grid { margin-bottom:16px; }
+.panel {
+  background:rgba(255,255,255,.94); border:1px solid var(--line); border-radius:22px; padding:18px;
+  box-shadow:0 8px 20px rgba(11,58,83,.05);
+}
+.panel h2 { margin:0 0 8px; font-size:19px; color:var(--navy); }
+.panel .hint { color:var(--muted); font-size:13px; margin-bottom:10px; }
+.summary-strip {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 0 18px;
+}
+.summary-item { background:rgba(255,255,255,.88); border:1px solid var(--line); border-radius:18px; padding:14px 16px; }
+.summary-item .label { font-size:11px; text-transform:uppercase; color:var(--muted); letter-spacing:.04em; font-weight:700; }
+.summary-item .value { margin-top:8px; color:var(--navy); font-size:18px; font-weight:700; line-height:1.3; }
+.summary-item .detail { margin-top:6px; color:var(--muted); font-size:12px; }
+.chart { width:100%; }
+svg text { font-family: Arial, Helvetica, sans-serif; }
+.vessel-link { color:var(--text); cursor:pointer; font:inherit; font-weight:700; text-align:left; border:0; padding:0; background:transparent; }
+.vessel-link:hover { color:var(--teal); text-decoration:underline; }
+svg .vessel-link { fill:var(--text); text-decoration:none; }
+svg .vessel-link:hover { fill:var(--teal); text-decoration:underline; }
+.legend-note { margin-top:8px; font-size:12px; color:var(--muted); }
+.duo { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.table-wrap { overflow:auto; max-height:540px; }
+table { width:100%; border-collapse:separate; border-spacing:0; }
+table.summary-table { table-layout:fixed; }
+table.summary-table th:nth-child(1), table.summary-table td:nth-child(1) { width:22%; }
+table.summary-table th:nth-child(2), table.summary-table td:nth-child(2),
+table.summary-table th:nth-child(3), table.summary-table td:nth-child(3),
+table.summary-table th:nth-child(4), table.summary-table td:nth-child(4),
+table.summary-table th:nth-child(5), table.summary-table td:nth-child(5) { width:9%; }
+table.summary-table th:nth-child(n+6), table.summary-table td:nth-child(n+6) { width:8.4%; text-align:center; }
+table.summary-table thead th:nth-child(n+2) { text-align:center; }
+table.summary-table tbody td:nth-child(n+2) { text-align:center; }
+table.summary-table thead th { white-space:normal; line-height:1.25; }
+table.summary-table th, table.summary-table td { font-size:13px; }
+.ptb-good, .ptb-bad { font-weight:700; }
+.ptb-good { color:var(--success); }
+.ptb-bad { color:var(--danger); }
+th, td { padding:11px 10px; border-bottom:1px solid #E6EFF3; text-align:left; vertical-align:top; }
+thead th { position:sticky; top:0; background:#F8FBFD; z-index:2; }
+tr:nth-child(even) td { background:rgba(248,251,253,.75); }
+th { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+td { font-size:14px; }
+.num { text-align:right; white-space:nowrap; }
+table.summary-table td.num { text-align:center; }
+.tag { display:inline-block; padding:4px 9px; border-radius:999px; font-size:12px; font-weight:700; }
+.tag.weather { background:rgba(156,203,59,.16); color:#6C8D1E; }
+.tag.owner { background:rgba(31,166,182,.14); color:#0F7A89; }
+.tag.shipper { background:rgba(79,182,211,.14); color:#1D7896; }
+.tag.portoperator { background:rgba(11,58,83,.12); color:#0B3A53; }
+.small { font-size:12px; color:var(--muted); }
+.footer-note { margin-top:10px; font-size:12px; color:var(--muted); }
+@media (max-width: 1160px) {
+  .grid-kpi,
+  .grid-kpi.mode-consolidated,
+  .grid-kpi.mode-vessel { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .summary-strip { grid-template-columns:1fr; }
+  .duo { grid-template-columns:1fr; }
+}
+@media (max-width: 760px) {
+  .hero { flex-direction:column; align-items:flex-start; }
+  .filters { width:100%; }
+  .filter, .action-button { width:100%; min-width:0; }
+  .grid-kpi,
+  .grid-kpi.mode-consolidated,
+  .grid-kpi.mode-vessel { grid-template-columns:1fr; }
+  h1 { font-size:28px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <div class="hero-copy">
+      <h1>Alinhamento de Cálculo de Produtividade - Santos</h1>
+      <p class="subtitle" id="subtitlePeriod">Leitura consolidada da operação por navio, com foco principal em produtividade terno bruta, comparação com a meta e principais ofensores por responsável.</p>
+    </div>
+    <div class="filters">
+      <div class="filter">
+        <label for="vesselFilter">Filtro por navio</label>
+        <select id="vesselFilter"></select>
+      </div>
+      <div class="filter">
+        <label for="respFilter">Filtro por responsável</label>
+        <select id="respFilter"></select>
+      </div>
+      <button type="button" class="action-button secondary" id="resetVessels">Limpar filtros</button>
+    </div>
+  </div>
+
+  <div class="grid-kpi mode-consolidated" id="kpiGrid">
+    <div class="card featured">
+      <div class="kpi-title">Indicador principal · Produtividade terno bruta</div>
+      <div class="kpi-value" id="kpiPTB">-</div>
+      <div class="kpi-sub">Meta: <span id="kpiMetaPTB">333,3 mt/h</span></div>
+      <div class="kpi-note delta" id="kpiGapPTB">-</div>
+    </div>
+    <div class="card"><div class="kpi-title">Navios operados</div><div class="kpi-value" id="kpiShips">-</div></div>
+    <div class="card"><div class="kpi-title">Volume embarcado</div><div class="kpi-value" id="kpiVolume">-</div></div>
+    <div class="card" id="tempoOperacaoCard" style="display:none;"><div class="kpi-title">Tempo total de operação</div><div class="kpi-value" id="kpiTempoOperacao">-</div></div>
+    <div class="card"><div class="kpi-title">Produtividade terno líquida</div><div class="kpi-value" id="kpiPTL">-</div></div>
+    <div class="card"><div class="kpi-title">Produtividade bruta consolidada</div><div class="kpi-value" id="kpiPB">-</div></div>
+    <div class="card"><div class="kpi-title">Produtividade líquida consolidada</div><div class="kpi-value" id="kpiPL">-</div></div>
+  </div>
+
+  <div class="summary-strip" id="execSummary"></div>
+
+  <div class="section-grid">
+    <div class="panel">
+      <h2>Consolidado de produtividade terno bruta</h2>      
+      <div id="chartPTB" class="chart"></div>
+      <div class="legend-note">Clique no nome de um navio para abrir a visão detalhada.</div>
+      <div class="legend-note">Linha tracejada: meta 333 mt/h.</div>
+    </div>
+  </div>
+
+  <div class="duo">
+    <div class="panel">
+      <h2>Top ofensores por tempo de parada</h2>
+      <div class="hint">Ranking consolidado por responsável, em horas, considerando o filtro ativo.</div>
+      <div id="chartHours" class="chart"></div>
+    </div>
+    <div class="panel">
+      <h2>Top ofensores por impacto na produtividade</h2>
+      <div class="hint">Ranking consolidado por responsável, em mt/h, considerando o filtro ativo.</div>
+      <div id="chartImpact" class="chart"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px;">
+    <h2 id="detailTitle">Visão detalhada</h2>
+    <div class="hint" id="detailHint"></div>
+    <div class="table-wrap">
+      <table id="detailTable">
+        <thead id="detailHead"></thead>
+        <tbody id="detailBody"></tbody>
+      </table>
+    </div>
+    <div class="footer-note" id="detailFootnote">Tempos exibidos em hh:mm.</div>
+    <div class="footer-note" id="detailFootnote">Produtividades exibidas em mt/h.</div>
+  </div>
+</div>
+
+<script>
+const DATA = {"summary": {"period_start": "2026-01-07", "period_end": "2026-04-08", "ship_count": 10, "total_volume": 192288, "total_hours": 452.24, "avg_prod_turno_bruta": 245.7, "avg_prod_bruta": 454.6, "weighted_prod_bruta": 425.2, "meta_turno_bruta": 333, "ships_below_target": 9, "best_ship": "GREEN ITAPOA - VOY 05", "best_ship_value": 372.0, "worst_ship": "STAR LOUISIANA - 2601", "worst_ship_value": 151.0, "consolidated_hours_ranking": [{"responsible": "WEATHER", "hours": 119.01}, {"responsible": "OWNER", "hours": 43.849999999999994}, {"responsible": "PORT OPERATOR", "hours": 20.27}, {"responsible": "SHIPPER", "hours": 17.630000000000003}], "consolidated_impact_ranking": [{"responsible": "WEATHER", "impact_tph": 1353.41}, {"responsible": "OWNER", "impact_tph": 697.14}, {"responsible": "PORT OPERATOR", "impact_tph": 301.13}, {"responsible": "SHIPPER", "impact_tph": 255.74}]}, "ships": [{"vessel": "ROBUSTA - SPKX029", "volume": 13800, "tempo_operacao": 55.3, "prod_bruta": 250.0, "prod_liquida": 649.0, "prod_turno_bruta": 166.0, "prod_turno_liquida": 433.0, "media_gang": 1.5, "meta_5yp": 667.0, "meta_turno_bruta": 333, "rank_hours": [{"responsible": "WEATHER", "hours": 8.05, "impact_tph": 97.05, "causes": [{"cause": "RAIN", "hours": 8.05, "impact_tph": 97.05}]}, {"responsible": "OWNER", "hours": 3.81, "impact_tph": 45.91, "causes": [{"cause": "SPREADER FAILURE (CHANGING CHAIN)", "hours": 0.94, "impact_tph": 11.35}, {"cause": "GANG DISMISSED - NO OTHER AVALIABLE HOLD TO WORK", "hours": 0.78, "impact_tph": 9.34}, {"cause": "VSL´S  CRANE FAILURE (JIB EXTENSION ADJUSTMENT)", "hours": 0.62, "impact_tph": 7.43}]}, {"responsible": "PORT OPERATOR", "hours": 2.73, "impact_tph": 32.95, "causes": [{"cause": "GANG DISMISSED", "hours": 1.0, "impact_tph": 12.05}, {"cause": "SAFETY MEETING (DDS)", "hours": 0.7, "impact_tph": 8.44}, {"cause": "ADJUSTING CARGO", "hours": 0.66, "impact_tph": 7.94}]}, {"responsible": "SHIPPER", "hours": 1.43, "impact_tph": 17.28, "causes": [{"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 0.5, "impact_tph": 6.03}, {"cause": "OTHER SHIPPER (SIGNAL PROBLEM IN THE COLLECTORS)", "hours": 0.44, "impact_tph": 5.32}, {"cause": "AWAITING CARGO - SUZANO'S READING SYSTEM FAILURE", "hours": 0.31, "impact_tph": 3.72}]}], "rank_impact": [{"responsible": "WEATHER", "hours": 8.05, "impact_tph": 97.05, "causes": [{"cause": "RAIN", "hours": 8.05, "impact_tph": 97.05}]}, {"responsible": "OWNER", "hours": 3.81, "impact_tph": 45.91, "causes": [{"cause": "SPREADER FAILURE (CHANGING CHAIN)", "hours": 0.94, "impact_tph": 11.35}, {"cause": "GANG DISMISSED - NO OTHER AVALIABLE HOLD TO WORK", "hours": 0.78, "impact_tph": 9.34}, {"cause": "VSL´S  CRANE FAILURE (JIB EXTENSION ADJUSTMENT)", "hours": 0.62, "impact_tph": 7.43}]}, {"responsible": "PORT OPERATOR", "hours": 2.73, "impact_tph": 32.95, "causes": [{"cause": "GANG DISMISSED", "hours": 1.0, "impact_tph": 12.05}, {"cause": "SAFETY MEETING (DDS)", "hours": 0.7, "impact_tph": 8.44}, {"cause": "ADJUSTING CARGO", "hours": 0.66, "impact_tph": 7.94}]}, {"responsible": "SHIPPER", "hours": 1.43, "impact_tph": 17.28, "causes": [{"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 0.5, "impact_tph": 6.03}, {"cause": "OTHER SHIPPER (SIGNAL PROBLEM IN THE COLLECTORS)", "hours": 0.44, "impact_tph": 5.32}, {"cause": "AWAITING CARGO - SUZANO'S READING SYSTEM FAILURE", "hours": 0.31, "impact_tph": 3.72}]}]}, {"vessel": "GREEN QINGDAO - 04", "volume": 25514, "tempo_operacao": 45.13, "prod_bruta": 565.0, "prod_liquida": 699.0, "prod_turno_bruta": 298.0, "prod_turno_liquida": 368.0, "media_gang": 1.9, "meta_5yp": 667.0, "meta_turno_bruta": 333, "rank_hours": [{"responsible": "PORT OPERATOR", "hours": 3.75, "impact_tph": 55.39, "causes": [{"cause": "AWAITING CARGO - LOW SKILLED OGMO'S FORKLIFT DRIVER INSIDE", "hours": 1.12, "impact_tph": 16.49}, {"cause": "SAFETY MEETING (DDS)", "hours": 0.63, "impact_tph": 9.35}, {"cause": "CHECK-LIST", "hours": 0.3, "impact_tph": 4.43}]}, {"responsible": "OWNER", "hours": 3.72, "impact_tph": 54.9, "causes": [{"cause": "HOLDS CLOSED DUE TO VESSEL COMMAND INSTRUCTION - UNSETTLED WEATHER", "hours": 1.75, "impact_tph": 25.85}, {"cause": "ADJUSTING SPREADER - ADJUSTING HOOKS", "hours": 0.33, "impact_tph": 4.8}, {"cause": "SHIFTING GANG FROM #5 TO #8", "hours": 0.31, "impact_tph": 4.55}]}, {"responsible": "SHIPPER", "hours": 1.88, "impact_tph": 27.7, "causes": [{"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 1.25, "impact_tph": 18.47}, {"cause": "AWAITING LABOURS", "hours": 0.62, "impact_tph": 9.23}]}, {"responsible": "WEATHER", "hours": 1.58, "impact_tph": 23.39, "causes": [{"cause": "RAIN / UNSETTLED WEATHER", "hours": 1.58, "impact_tph": 23.39}]}], "rank_impact": [{"responsible": "PORT OPERATOR", "hours": 3.75, "impact_tph": 55.39, "causes": [{"cause": "AWAITING CARGO - LOW SKILLED OGMO'S FORKLIFT DRIVER INSIDE", "hours": 1.12, "impact_tph": 16.49}, {"cause": "SAFETY MEETING (DDS)", "hours": 0.63, "impact_tph": 9.35}, {"cause": "CHECK-LIST", "hours": 0.3, "impact_tph": 4.43}]}, {"responsible": "OWNER", "hours": 3.72, "impact_tph": 54.9, "causes": [{"cause": "HOLDS CLOSED DUE TO VESSEL COMMAND INSTRUCTION - UNSETTLED WEATHER", "hours": 1.75, "impact_tph": 25.85}, {"cause": "ADJUSTING SPREADER - ADJUSTING HOOKS", "hours": 0.33, "impact_tph": 4.8}, {"cause": "SHIFTING GANG FROM #5 TO #8", "hours": 0.31, "impact_tph": 4.55}]}, {"responsible": "SHIPPER", "hours": 1.88, "impact_tph": 27.7, "causes": [{"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 1.25, "impact_tph": 18.47}, {"cause": "AWAITING LABOURS", "hours": 0.62, "impact_tph": 9.23}]}, {"responsible": "WEATHER", "hours": 1.58, "impact_tph": 23.39, "causes": [{"cause": "RAIN / UNSETTLED WEATHER", "hours": 1.58, "impact_tph": 23.39}]}]}, {"vessel": "CORELLA ARROW - 2601", "volume": 26254, "tempo_operacao": 68.6, "prod_bruta": 383.0, "prod_liquida": 808.0, "prod_turno_bruta": 191.0, "prod_turno_liquida": 404.0, "media_gang": 2.0, "meta_5yp": 667.0, "meta_turno_bruta": 333, "rank_hours": [{"responsible": "WEATHER", "hours": 28.78, "impact_tph": 279.72, "causes": [{"cause": "RAIN", "hours": 15.59, "impact_tph": 151.52}, {"cause": "RAIN ", "hours": 9.0, "impact_tph": 87.46}, {"cause": "RAIN / UNSETTLED WEATHER", "hours": 4.12, "impact_tph": 40.01}]}, {"responsible": "OWNER", "hours": 7.91, "impact_tph": 76.85, "causes": [{"cause": "GANG DISMISSED - NO OTHER AVALIABLE HOLD TO WORK", "hours": 2.08, "impact_tph": 20.24}, {"cause": "AWAITING VESSEL PREPARATIONS", "hours": 0.98, "impact_tph": 9.56}, {"cause": "AWAITING VSL'S SAFETY INSPECTION, AS PER OWNER'S REQUEST - CONSUNAV", "hours": 0.88, "impact_tph": 8.58}]}, {"responsible": "PORT OPERATOR", "hours": 2.5, "impact_tph": 24.3, "causes": [{"cause": "SAFETY MEETING (DDS)", "hours": 0.72, "impact_tph": 7.05}, {"cause": "CHECK-LIST", "hours": 0.37, "impact_tph": 3.56}, {"cause": "AWAITING CARGO", "hours": 0.18, "impact_tph": 1.78}]}, {"responsible": "SHIPPER", "hours": 1.28, "impact_tph": 12.47, "causes": [{"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 0.62, "impact_tph": 6.07}, {"cause": "AWAITING LABOURS", "hours": 0.62, "impact_tph": 5.99}, {"cause": "SUZANO'S BARCODE READING SYSTEM FAILURE - NO SIGNAL", "hours": 0.04, "impact_tph": 0.4}]}], "rank_impact": [{"responsible": "WEATHER", "hours": 28.78, "impact_tph": 279.72, "causes": [{"cause": "RAIN", "hours": 15.59, "impact_tph": 151.52}, {"cause": "RAIN ", "hours": 9.0, "impact_tph": 87.46}, {"cause": "RAIN / UNSETTLED WEATHER", "hours": 4.12, "impact_tph": 40.01}]}, {"responsible": "OWNER", "hours": 7.91, "impact_tph": 76.85, "causes": [{"cause": "GANG DISMISSED - NO OTHER AVALIABLE HOLD TO WORK", "hours": 2.08, "impact_tph": 20.24}, {"cause": "AWAITING VESSEL PREPARATIONS", "hours": 0.98, "impact_tph": 9.56}, {"cause": "AWAITING VSL'S SAFETY INSPECTION, AS PER OWNER'S REQUEST - CONSUNAV", "hours": 0.88, "impact_tph": 8.58}]}, {"responsible": "PORT OPERATOR", "hours": 2.5, "impact_tph": 24.3, "causes": [{"cause": "SAFETY MEETING (DDS)", "hours": 0.72, "impact_tph": 7.05}, {"cause": "CHECK-LIST", "hours": 0.37, "impact_tph": 3.56}, {"cause": "AWAITING CARGO", "hours": 0.18, "impact_tph": 1.78}]}, {"responsible": "SHIPPER", "hours": 1.28, "impact_tph": 12.47, "causes": [{"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 0.62, "impact_tph": 6.07}, {"cause": "AWAITING LABOURS", "hours": 0.62, "impact_tph": 5.99}, {"cause": "SUZANO'S BARCODE READING SYSTEM FAILURE - NO SIGNAL", "hours": 0.04, "impact_tph": 0.4}]}]}, {"vessel": "STAR DALAMATIA - 2508", "volume": 12500, "tempo_operacao": 21.17, "prod_bruta": 591.0, "prod_liquida": 650.0, "prod_turno_bruta": 295.0, "prod_turno_liquida": 325.0, "media_gang": 2.0, "meta_5yp": 667.0, "meta_turno_bruta": 333, "rank_hours": [{"responsible": "OWNER", "hours": 1.6, "impact_tph": 50.39, "causes": [{"cause": "GANG DISMISSED", "hours": 0.93, "impact_tph": 29.39}, {"cause": "HANDLING RUBBER AIRBAGS", "hours": 0.26, "impact_tph": 8.14}, {"cause": "CHANGING HOOKS FROM SPREADER", "hours": 0.14, "impact_tph": 4.46}]}, {"responsible": "PORT OPERATOR", "hours": 0.98, "impact_tph": 30.71, "causes": [{"cause": "SAFETY MEETING (DDS)", "hours": 0.38, "impact_tph": 12.07}, {"cause": "CHECK-LIST", "hours": 0.23, "impact_tph": 7.35}, {"cause": "ADJUSTING CARGO", "hours": 0.2, "impact_tph": 6.3}]}, {"responsible": "SHIPPER", "hours": 0.55, "impact_tph": 17.32, "causes": [{"cause": "AWAITING LABOURS", "hours": 0.3, "impact_tph": 9.45}, {"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 0.25, "impact_tph": 7.87}]}], "rank_impact": [{"responsible": "OWNER", "hours": 1.6, "impact_tph": 50.39, "causes": [{"cause": "GANG DISMISSED", "hours": 0.93, "impact_tph": 29.39}, {"cause": "HANDLING RUBBER AIRBAGS", "hours": 0.26, "impact_tph": 8.14}, {"cause": "CHANGING HOOKS FROM SPREADER", "hours": 0.14, "impact_tph": 4.46}]}, {"responsible": "PORT OPERATOR", "hours": 0.98, "impact_tph": 30.71, "causes": [{"cause": "SAFETY MEETING (DDS)", "hours": 0.38, "impact_tph": 12.07}, {"cause": "CHECK-LIST", "hours": 0.23, "impact_tph": 7.35}, {"cause": "ADJUSTING CARGO", "hours": 0.2, "impact_tph": 6.3}]}, {"responsible": "SHIPPER", "hours": 0.55, "impact_tph": 17.32, "causes": [{"cause": "AWAITING LABOURS", "hours": 0.3, "impact_tph": 9.45}, {"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 0.25, "impact_tph": 7.87}]}]}, {"vessel": "GREEN ITAPOA - VOY 05", "volume": 17818, "tempo_operacao": 26.62, "prod_bruta": 669.0, "prod_liquida": 816.0, "prod_turno_bruta": 372.0, "prod_turno_liquida": 454.0, "media_gang": 1.8, "meta_5yp": 667.0, "meta_turno_bruta": 333, "rank_hours": [{"responsible": "OWNER", "hours": 2.13, "impact_tph": 53.43, "causes": [{"cause": "GANG DISMISSED - NO OTHER AVALIABLE HOLD TO WORK", "hours": 1.43, "impact_tph": 35.9}, {"cause": "AWATING OPENING HATCHES", "hours": 0.32, "impact_tph": 8.14}, {"cause": "EXCHANGING HOOKS (HOOKS DO NOT WORK)", "hours": 0.13, "impact_tph": 3.34}]}, {"responsible": "PORT OPERATOR", "hours": 1.5, "impact_tph": 37.57, "causes": [{"cause": "SAFETY MEETING (DDS)", "hours": 0.54, "impact_tph": 13.57}, {"cause": "BLOKEN TRUCK IN FRONT THE PLATFORM", "hours": 0.39, "impact_tph": 9.81}, {"cause": "CHECK-LIST", "hours": 0.21, "impact_tph": 5.22}]}, {"responsible": "SHIPPER", "hours": 0.96, "impact_tph": 24.0, "causes": [{"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 0.62, "impact_tph": 15.65}, {"cause": "AWAITING LABOURS", "hours": 0.33, "impact_tph": 8.35}]}, {"responsible": "WEATHER", "hours": 0.53, "impact_tph": 13.36, "causes": [{"cause": "RAIN", "hours": 0.53, "impact_tph": 13.36}]}], "rank_impact": [{"responsible": "OWNER", "hours": 2.13, "impact_tph": 53.43, "causes": [{"cause": "GANG DISMISSED - NO OTHER AVALIABLE HOLD TO WORK", "hours": 1.43, "impact_tph": 35.9}, {"cause": "AWATING OPENING HATCHES", "hours": 0.32, "impact_tph": 8.14}, {"cause": "EXCHANGING HOOKS (HOOKS DO NOT WORK)", "hours": 0.13, "impact_tph": 3.34}]}, {"responsible": "PORT OPERATOR", "hours": 1.5, "impact_tph": 37.57, "causes": [{"cause": "SAFETY MEETING (DDS)", "hours": 0.54, "impact_tph": 13.57}, {"cause": "BLOKEN TRUCK IN FRONT THE PLATFORM", "hours": 0.39, "impact_tph": 9.81}, {"cause": "CHECK-LIST", "hours": 0.21, "impact_tph": 5.22}]}, {"responsible": "SHIPPER", "hours": 0.96, "impact_tph": 24.0, "causes": [{"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 0.62, "impact_tph": 15.65}, {"cause": "AWAITING LABOURS", "hours": 0.33, "impact_tph": 8.35}]}, {"responsible": "WEATHER", "hours": 0.53, "impact_tph": 13.36, "causes": [{"cause": "RAIN", "hours": 0.53, "impact_tph": 13.36}]}]}, {"vessel": "STAR LOUISIANA - 2601", "volume": 12600, "tempo_operacao": 46.47, "prod_bruta": 271.0, "prod_liquida": 775.0, "prod_turno_bruta": 151.0, "prod_turno_liquida": 430.0, "media_gang": 1.8, "meta_5yp": 667.0, "meta_turno_bruta": 333, "rank_hours": [{"responsible": "WEATHER", "hours": 8.53, "impact_tph": 122.43, "causes": [{"cause": "RAIN / UNSETTLED WEATHER", "hours": 4.77, "impact_tph": 68.39}, {"cause": "RAIN", "hours": 2.7, "impact_tph": 38.74}, {"cause": "RA", "hours": 1.07, "impact_tph": 15.3}]}, {"responsible": "OWNER", "hours": 2.89, "impact_tph": 41.49, "causes": [{"cause": "AWAITING VESSEL CREW TO OPEN HOLD #6 - POSTPONED DUE TO HOLD'S DIMENSION AND THE HIGH LIKELIHOOD OF RAINFALL RESUMPTION", "hours": 0.62, "impact_tph": 8.85}, {"cause": " FAILURE IN THE SYSTEM TO OPEN HATCH COVER FROM  HOLD #3", "hours": 0.57, "impact_tph": 8.13}, {"cause": "SPREADER - MALFUNCTION OF THE GAS CYLINDER VALVE", "hours": 0.46, "impact_tph": 6.58}]}, {"responsible": "SHIPPER", "hours": 1.03, "impact_tph": 14.83, "causes": [{"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 0.72, "impact_tph": 10.29}, {"cause": "TRANSIT ON QUAY OF EQUIPMENT (FUNNEL) OTHER PORT OPERATOR ", "hours": 0.25, "impact_tph": 3.59}, {"cause": "AWAITING LABOURS", "hours": 0.07, "impact_tph": 0.96}]}, {"responsible": "PORT OPERATOR", "hours": 0.57, "impact_tph": 8.13, "causes": [{"cause": "ADJUSTING HOOK STATION POSITION", "hours": 0.17, "impact_tph": 2.39}, {"cause": "SAFETY MEETING (DDS)", "hours": 0.12, "impact_tph": 1.67}, {"cause": "FINAL LASHING", "hours": 0.07, "impact_tph": 0.96}]}], "rank_impact": [{"responsible": "WEATHER", "hours": 8.53, "impact_tph": 122.43, "causes": [{"cause": "RAIN / UNSETTLED WEATHER", "hours": 4.77, "impact_tph": 68.39}, {"cause": "RAIN", "hours": 2.7, "impact_tph": 38.74}, {"cause": "RA", "hours": 1.07, "impact_tph": 15.3}]}, {"responsible": "OWNER", "hours": 2.89, "impact_tph": 41.49, "causes": [{"cause": "AWAITING VESSEL CREW TO OPEN HOLD #6 - POSTPONED DUE TO HOLD'S DIMENSION AND THE HIGH LIKELIHOOD OF RAINFALL RESUMPTION", "hours": 0.62, "impact_tph": 8.85}, {"cause": " FAILURE IN THE SYSTEM TO OPEN HATCH COVER FROM  HOLD #3", "hours": 0.57, "impact_tph": 8.13}, {"cause": "SPREADER - MALFUNCTION OF THE GAS CYLINDER VALVE", "hours": 0.46, "impact_tph": 6.58}]}, {"responsible": "SHIPPER", "hours": 1.03, "impact_tph": 14.83, "causes": [{"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 0.72, "impact_tph": 10.29}, {"cause": "TRANSIT ON QUAY OF EQUIPMENT (FUNNEL) OTHER PORT OPERATOR ", "hours": 0.25, "impact_tph": 3.59}, {"cause": "AWAITING LABOURS", "hours": 0.07, "impact_tph": 0.96}]}, {"responsible": "PORT OPERATOR", "hours": 0.57, "impact_tph": 8.13, "causes": [{"cause": "ADJUSTING HOOK STATION POSITION", "hours": 0.17, "impact_tph": 2.39}, {"cause": "SAFETY MEETING (DDS)", "hours": 0.12, "impact_tph": 1.67}, {"cause": "FINAL LASHING", "hours": 0.07, "impact_tph": 0.96}]}]}, {"vessel": "ZYHY CHUANG XIN - 39", "volume": 22668, "tempo_operacao": 48.72, "prod_bruta": 465.0, "prod_liquida": 745.0, "prod_turno_bruta": 245.0, "prod_turno_liquida": 392.0, "media_gang": 1.9, "meta_5yp": 667.0, "meta_turno_bruta": 333, "rank_hours": [{"responsible": "WEATHER", "hours": 6.23, "impact_tph": 85.3, "causes": [{"cause": "RAIN", "hours": 6.23, "impact_tph": 85.3}]}, {"responsible": "OWNER", "hours": 5.23, "impact_tph": 71.62, "causes": [{"cause": "GANG DISMISSED - NO OTHER AVALIABLE HOLD TO WORK", "hours": 0.97, "impact_tph": 13.34}, {"cause": "WORKING WITH ONLY ONE GANG - NO OTHER AVALIABLE HOLD TO WORK", "hours": 0.55, "impact_tph": 7.53}, {"cause": "AWAITING VESSEL PREPARATIONS (CONNECTING ROTATOR)", "hours": 0.5, "impact_tph": 6.84}]}, {"responsible": "PORT OPERATOR", "hours": 1.77, "impact_tph": 24.18, "causes": [{"cause": "SAFETY MEETING (DDS)", "hours": 0.53, "impact_tph": 7.19}, {"cause": "TRUCK BREAKDOWN IN FRONT OF THE PLATFORM PREVENTING REPOSITIONING FOR HOLD CHANGE", "hours": 0.36, "impact_tph": 4.9}, {"cause": "CHECK-LIST", "hours": 0.3, "impact_tph": 4.11}]}, {"responsible": "SHIPPER", "hours": 1.22, "impact_tph": 16.65, "causes": [{"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 0.88, "impact_tph": 11.97}, {"cause": "AWAITING LABOURS", "hours": 0.34, "impact_tph": 4.68}]}], "rank_impact": [{"responsible": "WEATHER", "hours": 6.23, "impact_tph": 85.3, "causes": [{"cause": "RAIN", "hours": 6.23, "impact_tph": 85.3}]}, {"responsible": "OWNER", "hours": 5.23, "impact_tph": 71.62, "causes": [{"cause": "GANG DISMISSED - NO OTHER AVALIABLE HOLD TO WORK", "hours": 0.97, "impact_tph": 13.34}, {"cause": "WORKING WITH ONLY ONE GANG - NO OTHER AVALIABLE HOLD TO WORK", "hours": 0.55, "impact_tph": 7.53}, {"cause": "AWAITING VESSEL PREPARATIONS (CONNECTING ROTATOR)", "hours": 0.5, "impact_tph": 6.84}]}, {"responsible": "PORT OPERATOR", "hours": 1.77, "impact_tph": 24.18, "causes": [{"cause": "SAFETY MEETING (DDS)", "hours": 0.53, "impact_tph": 7.19}, {"cause": "TRUCK BREAKDOWN IN FRONT OF THE PLATFORM PREVENTING REPOSITIONING FOR HOLD CHANGE", "hours": 0.36, "impact_tph": 4.9}, {"cause": "CHECK-LIST", "hours": 0.3, "impact_tph": 4.11}]}, {"responsible": "SHIPPER", "hours": 1.22, "impact_tph": 16.65, "causes": [{"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 0.88, "impact_tph": 11.97}, {"cause": "AWAITING LABOURS", "hours": 0.34, "impact_tph": 4.68}]}]}, {"vessel": "CSPC GEMINI - 04", "volume": 17134, "tempo_operacao": 59.67, "prod_bruta": 287.0, "prod_liquida": 693.0, "prod_turno_bruta": 179.0, "prod_turno_liquida": 433.0, "media_gang": 1.6, "meta_5yp": 667.0, "meta_turno_bruta": 333, "rank_hours": [{"responsible": "WEATHER", "hours": 63.89, "impact_tph": 713.87, "causes": [{"cause": "RAIN", "hours": 63.89, "impact_tph": 713.87}]}, {"responsible": "SHIPPER", "hours": 3.95, "impact_tph": 44.13, "causes": [{"cause": "WORKING WITH ONLY ONE GANG SHIPPER'S INSTRUCTIONS / UNSETTLED WEATHER", "hours": 3.0, "impact_tph": 33.52}, {"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 0.38, "impact_tph": 4.19}, {"cause": "AWAITING LABOURS", "hours": 0.37, "impact_tph": 4.1}]}, {"responsible": "OWNER", "hours": 3.44, "impact_tph": 38.45, "causes": [{"cause": "GANG DISMISSED - NO OTHER AVALIABLE HOLD TO WORK", "hours": 1.54, "impact_tph": 17.22}, {"cause": "VSL'S CRANE FAILURE - ROTATOR'S POWER CABLE NOT COILNG", "hours": 1.02, "impact_tph": 11.45}, {"cause": "AWAITING OPENING HOLD 6", "hours": 0.29, "impact_tph": 3.26}]}, {"responsible": "PORT OPERATOR", "hours": 2.28, "impact_tph": 25.42, "causes": [{"cause": "AWAITING CARGO - LOW SKILLED FORKLIFT DRIVER FROM OGMO", "hours": 1.32, "impact_tph": 14.71}, {"cause": "SAFETY MEETING (DDS)", "hours": 0.35, "impact_tph": 3.91}, {"cause": "CHECK-LIST", "hours": 0.28, "impact_tph": 3.17}]}], "rank_impact": [{"responsible": "WEATHER", "hours": 63.89, "impact_tph": 713.87, "causes": [{"cause": "RAIN", "hours": 63.89, "impact_tph": 713.87}]}, {"responsible": "SHIPPER", "hours": 3.95, "impact_tph": 44.13, "causes": [{"cause": "WORKING WITH ONLY ONE GANG SHIPPER'S INSTRUCTIONS / UNSETTLED WEATHER", "hours": 3.0, "impact_tph": 33.52}, {"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 0.38, "impact_tph": 4.19}, {"cause": "AWAITING LABOURS", "hours": 0.37, "impact_tph": 4.1}]}, {"responsible": "OWNER", "hours": 3.44, "impact_tph": 38.45, "causes": [{"cause": "GANG DISMISSED - NO OTHER AVALIABLE HOLD TO WORK", "hours": 1.54, "impact_tph": 17.22}, {"cause": "VSL'S CRANE FAILURE - ROTATOR'S POWER CABLE NOT COILNG", "hours": 1.02, "impact_tph": 11.45}, {"cause": "AWAITING OPENING HOLD 6", "hours": 0.29, "impact_tph": 3.26}]}, {"responsible": "PORT OPERATOR", "hours": 2.28, "impact_tph": 25.42, "causes": [{"cause": "AWAITING CARGO - LOW SKILLED FORKLIFT DRIVER FROM OGMO", "hours": 1.32, "impact_tph": 14.71}, {"cause": "SAFETY MEETING (DDS)", "hours": 0.35, "impact_tph": 3.91}, {"cause": "CHECK-LIST", "hours": 0.28, "impact_tph": 3.17}]}]}, {"vessel": "UROPHYLLA - SPKZ-026", "volume": 14000, "tempo_operacao": 28.93, "prod_bruta": 484.0, "prod_liquida": 742.0, "prod_turno_bruta": 269.0, "prod_turno_liquida": 412.0, "media_gang": 1.8, "meta_5yp": 667.0, "meta_turno_bruta": 333, "rank_hours": [{"responsible": "OWNER", "hours": 9.34, "impact_tph": 215.25, "causes": [{"cause": "WORKING WITH ONLY ONE GANGS", "hours": 3.32, "impact_tph": 76.42}, {"cause": "GANG DISMISSED - NO OTHER AVALIABLE HOLD TO WORK", "hours": 2.08, "impact_tph": 47.81}, {"cause": "AWAITING VESSEL PREPARATIONS", "hours": 1.23, "impact_tph": 28.23}]}, {"responsible": "SHIPPER", "hours": 1.23, "impact_tph": 28.42, "causes": [{"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 0.88, "impact_tph": 20.16}, {"cause": "AWAITING LABOURS", "hours": 0.36, "impact_tph": 8.26}]}, {"responsible": "PORT OPERATOR", "hours": 0.82, "impact_tph": 19.01, "causes": [{"cause": "SAFETY MEETING (DDS)", "hours": 0.57, "impact_tph": 13.25}, {"cause": "DISCHARGE OF DAMAGE UNIT", "hours": 0.12, "impact_tph": 2.88}, {"cause": "CHECK-LIST", "hours": 0.08, "impact_tph": 1.92}]}], "rank_impact": [{"responsible": "OWNER", "hours": 9.34, "impact_tph": 215.25, "causes": [{"cause": "WORKING WITH ONLY ONE GANGS", "hours": 3.32, "impact_tph": 76.42}, {"cause": "GANG DISMISSED - NO OTHER AVALIABLE HOLD TO WORK", "hours": 2.08, "impact_tph": 47.81}, {"cause": "AWAITING VESSEL PREPARATIONS", "hours": 1.23, "impact_tph": 28.23}]}, {"responsible": "SHIPPER", "hours": 1.23, "impact_tph": 28.42, "causes": [{"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 0.88, "impact_tph": 20.16}, {"cause": "AWAITING LABOURS", "hours": 0.36, "impact_tph": 8.26}]}, {"responsible": "PORT OPERATOR", "hours": 0.82, "impact_tph": 19.01, "causes": [{"cause": "SAFETY MEETING (DDS)", "hours": 0.57, "impact_tph": 13.25}, {"cause": "DISCHARGE OF DAMAGE UNIT", "hours": 0.12, "impact_tph": 2.88}, {"cause": "CHECK-LIST", "hours": 0.08, "impact_tph": 1.92}]}]}, {"vessel": "GREEN SALVADOR - 09", "volume": 30000, "tempo_operacao": 51.63, "prod_bruta": 581.0, "prod_liquida": 703.0, "prod_turno_bruta": 291.0, "prod_turno_liquida": 351.0, "media_gang": 2.0, "meta_5yp": 667.0, "meta_turno_bruta": 333, "rank_hours": [{"responsible": "SHIPPER", "hours": 4.1, "impact_tph": 52.94, "causes": [{"cause": "AWAITING AIRBAG'S POSITIONING AND INFLATION", "hours": 2.18, "impact_tph": 28.19}, {"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 1.12, "impact_tph": 14.53}, {"cause": "AWAITING LABOURS", "hours": 0.69, "impact_tph": 8.93}]}, {"responsible": "OWNER", "hours": 3.78, "impact_tph": 48.85, "causes": [{"cause": "DECK CRANE ROUTINE MAINTENANCE CAUSED BY OIL LEAK", "hours": 0.79, "impact_tph": 10.22}, {"cause": "SPREADER - ADJUSTING HOOKS", "hours": 0.38, "impact_tph": 4.84}, {"cause": "OPENING HATCH", "hours": 0.29, "impact_tph": 3.77}]}, {"responsible": "PORT OPERATOR", "hours": 3.37, "impact_tph": 43.47, "causes": [{"cause": "DAMAGED UNIT REMOVAL", "hours": 1.25, "impact_tph": 16.14}, {"cause": "SAFETY MEETING (DDS)", "hours": 0.93, "impact_tph": 12.05}, {"cause": "AWAITING CARGO - LOW SKILLED OGMO'S FORKLIFT DRIVER INSIDE", "hours": 0.77, "impact_tph": 9.9}]}, {"responsible": "WEATHER", "hours": 1.42, "impact_tph": 18.29, "causes": [{"cause": "RAIN", "hours": 1.42, "impact_tph": 18.29}]}], "rank_impact": [{"responsible": "SHIPPER", "hours": 4.1, "impact_tph": 52.94, "causes": [{"cause": "AWAITING AIRBAG'S POSITIONING AND INFLATION", "hours": 2.18, "impact_tph": 28.19}, {"cause": "LABOUR MANDATORY (MEAL BREAK)", "hours": 1.12, "impact_tph": 14.53}, {"cause": "AWAITING LABOURS", "hours": 0.69, "impact_tph": 8.93}]}, {"responsible": "OWNER", "hours": 3.78, "impact_tph": 48.85, "causes": [{"cause": "DECK CRANE ROUTINE MAINTENANCE CAUSED BY OIL LEAK", "hours": 0.79, "impact_tph": 10.22}, {"cause": "SPREADER - ADJUSTING HOOKS", "hours": 0.38, "impact_tph": 4.84}, {"cause": "OPENING HATCH", "hours": 0.29, "impact_tph": 3.77}]}, {"responsible": "PORT OPERATOR", "hours": 3.37, "impact_tph": 43.47, "causes": [{"cause": "DAMAGED UNIT REMOVAL", "hours": 1.25, "impact_tph": 16.14}, {"cause": "SAFETY MEETING (DDS)", "hours": 0.93, "impact_tph": 12.05}, {"cause": "AWAITING CARGO - LOW SKILLED OGMO'S FORKLIFT DRIVER INSIDE", "hours": 0.77, "impact_tph": 9.9}]}, {"responsible": "WEATHER", "hours": 1.42, "impact_tph": 18.29, "causes": [{"cause": "RAIN", "hours": 1.42, "impact_tph": 18.29}]}]}], "cons_records": [{"VESSEL": "ROBUSTA - SPKX029", "VOLUME EMBARCADO": 13800, "TEMPO DE OPERAÇÃO": 55.3, "PRODUTIVIDADE BRUTA (mt/h)": 250, "Media_GANG": 1.5, "PRODUTIVIDADE LIQUIDA (mt/h)": 649, "PRODUTIVIDADE TERNO BRUTA (mt/h)": 166, "PRODUTIVIDADE TERNO LIQUIDA (mt/h)": 433, "5YP": 667, "Tempo PORT OPERATOR": 2.73, "Tempo WORKING": 18.52, "Tempo WEATHER": 8.05, "Tempo OWNER": 3.81, "Tempo SHIPPER": 1.43, "IMPACTOS PORT OPERATOR tons/h": 32.95, "IMPACTOS WEATHER tons/h": 97.05, "IMPACTOS OWNER tons/h": 45.91, "IMPACTOS SHIPPER tons/h": 17.28}, {"VESSEL": "GREEN QINGDAO - 04", "VOLUME EMBARCADO": 25514, "TEMPO DE OPERAÇÃO": 45.13, "PRODUTIVIDADE BRUTA (mt/h)": 565, "Media_GANG": 1.9, "PRODUTIVIDADE LIQUIDA (mt/h)": 699, "PRODUTIVIDADE TERNO BRUTA (mt/h)": 298, "PRODUTIVIDADE TERNO LIQUIDA (mt/h)": 368, "5YP": 667, "Tempo PORT OPERATOR": 3.75, "Tempo WORKING": 32.73, "Tempo WEATHER": 1.58, "Tempo OWNER": 3.72, "Tempo SHIPPER": 1.88, "IMPACTOS PORT OPERATOR tons/h": 55.39, "IMPACTOS WEATHER tons/h": 23.39, "IMPACTOS OWNER tons/h": 54.9, "IMPACTOS SHIPPER tons/h": 27.7}, {"VESSEL": "CORELLA ARROW - 2601", "VOLUME EMBARCADO": 26254, "TEMPO DE OPERAÇÃO": 68.6, "PRODUTIVIDADE BRUTA (mt/h)": 383, "Media_GANG": 2.0, "PRODUTIVIDADE LIQUIDA (mt/h)": 808, "PRODUTIVIDADE TERNO BRUTA (mt/h)": 191, "PRODUTIVIDADE TERNO LIQUIDA (mt/h)": 404, "5YP": 667, "Tempo PORT OPERATOR": 2.5, "Tempo WORKING": 30.01, "Tempo WEATHER": 28.78, "Tempo OWNER": 7.91, "Tempo SHIPPER": 1.28, "IMPACTOS PORT OPERATOR tons/h": 24.3, "IMPACTOS WEATHER tons/h": 279.72, "IMPACTOS OWNER tons/h": 76.85, "IMPACTOS SHIPPER tons/h": 12.47}, {"VESSEL": "STAR DALAMATIA - 2508", "VOLUME EMBARCADO": 12500, "TEMPO DE OPERAÇÃO": 21.17, "PRODUTIVIDADE BRUTA (mt/h)": 591, "Media_GANG": 2.0, "PRODUTIVIDADE LIQUIDA (mt/h)": 650, "PRODUTIVIDADE TERNO BRUTA (mt/h)": 295, "PRODUTIVIDADE TERNO LIQUIDA (mt/h)": 325, "5YP": 667, "Tempo PORT OPERATOR": 0.98, "Tempo WORKING": 18.26, "Tempo WEATHER": null, "Tempo OWNER": 1.6, "Tempo SHIPPER": 0.55, "IMPACTOS PORT OPERATOR tons/h": 30.71, "IMPACTOS WEATHER tons/h": null, "IMPACTOS OWNER tons/h": 50.39, "IMPACTOS SHIPPER tons/h": 17.32}, {"VESSEL": "GREEN ITAPOA - VOY 05", "VOLUME EMBARCADO": 17818, "TEMPO DE OPERAÇÃO": 26.62, "PRODUTIVIDADE BRUTA (mt/h)": 669, "Media_GANG": 1.8, "PRODUTIVIDADE LIQUIDA (mt/h)": 816, "PRODUTIVIDADE TERNO BRUTA (mt/h)": 372, "PRODUTIVIDADE TERNO LIQUIDA (mt/h)": 454, "5YP": 667, "Tempo PORT OPERATOR": 1.5, "Tempo WORKING": 20.32, "Tempo WEATHER": 0.53, "Tempo OWNER": 2.13, "Tempo SHIPPER": 0.96, "IMPACTOS PORT OPERATOR tons/h": 37.57, "IMPACTOS WEATHER tons/h": 13.36, "IMPACTOS OWNER tons/h": 53.43, "IMPACTOS SHIPPER tons/h": 24.0}, {"VESSEL": "STAR LOUISIANA - 2601", "VOLUME EMBARCADO": 12600, "TEMPO DE OPERAÇÃO": 46.47, "PRODUTIVIDADE BRUTA (mt/h)": 271, "Media_GANG": 1.8, "PRODUTIVIDADE LIQUIDA (mt/h)": 775, "PRODUTIVIDADE TERNO BRUTA (mt/h)": 151, "PRODUTIVIDADE TERNO LIQUIDA (mt/h)": 430, "5YP": 667, "Tempo PORT OPERATOR": 0.57, "Tempo WORKING": 15.7, "Tempo WEATHER": 8.53, "Tempo OWNER": 2.89, "Tempo SHIPPER": 1.03, "IMPACTOS PORT OPERATOR tons/h": 8.13, "IMPACTOS WEATHER tons/h": 122.43, "IMPACTOS OWNER tons/h": 41.49, "IMPACTOS SHIPPER tons/h": 14.83}, {"VESSEL": "ZYHY CHUANG XIN - 39", "VOLUME EMBARCADO": 22668, "TEMPO DE OPERAÇÃO": 48.72, "PRODUTIVIDADE BRUTA (mt/h)": 465, "Media_GANG": 1.9, "PRODUTIVIDADE LIQUIDA (mt/h)": 745, "PRODUTIVIDADE TERNO BRUTA (mt/h)": 245, "PRODUTIVIDADE TERNO LIQUIDA (mt/h)": 392, "5YP": 667, "Tempo PORT OPERATOR": 1.77, "Tempo WORKING": 28.65, "Tempo WEATHER": 6.23, "Tempo OWNER": 5.23, "Tempo SHIPPER": 1.22, "IMPACTOS PORT OPERATOR tons/h": 24.18, "IMPACTOS WEATHER tons/h": 85.3, "IMPACTOS OWNER tons/h": 71.62, "IMPACTOS SHIPPER tons/h": 16.65}, {"VESSEL": "CSPC GEMINI - 04", "VOLUME EMBARCADO": 17134, "TEMPO DE OPERAÇÃO": 59.67, "PRODUTIVIDADE BRUTA (mt/h)": 287, "Media_GANG": 1.6, "PRODUTIVIDADE LIQUIDA (mt/h)": 693, "PRODUTIVIDADE TERNO BRUTA (mt/h)": 179, "PRODUTIVIDADE TERNO LIQUIDA (mt/h)": 433, "5YP": 667, "Tempo PORT OPERATOR": 2.28, "Tempo WORKING": 22.44, "Tempo WEATHER": 63.89, "Tempo OWNER": 3.44, "Tempo SHIPPER": 3.95, "IMPACTOS PORT OPERATOR tons/h": 25.42, "IMPACTOS WEATHER tons/h": 713.87, "IMPACTOS OWNER tons/h": 38.45, "IMPACTOS SHIPPER tons/h": 44.13}, {"VESSEL": "UROPHYLLA - SPKZ-026", "VOLUME EMBARCADO": 14000, "TEMPO DE OPERAÇÃO": 28.93, "PRODUTIVIDADE BRUTA (mt/h)": 484, "Media_GANG": 1.8, "PRODUTIVIDADE LIQUIDA (mt/h)": 742, "PRODUTIVIDADE TERNO BRUTA (mt/h)": 269, "PRODUTIVIDADE TERNO LIQUIDA (mt/h)": 412, "5YP": 667, "Tempo PORT OPERATOR": 0.82, "Tempo WORKING": 18.03, "Tempo WEATHER": null, "Tempo OWNER": 9.34, "Tempo SHIPPER": 1.23, "IMPACTOS PORT OPERATOR tons/h": 19.01, "IMPACTOS WEATHER tons/h": null, "IMPACTOS OWNER tons/h": 215.25, "IMPACTOS SHIPPER tons/h": 28.42}, {"VESSEL": "GREEN SALVADOR - 09", "VOLUME EMBARCADO": 30000, "TEMPO DE OPERAÇÃO": 51.63, "PRODUTIVIDADE BRUTA (mt/h)": 581, "Media_GANG": 2.0, "PRODUTIVIDADE LIQUIDA (mt/h)": 703, "PRODUTIVIDADE TERNO BRUTA (mt/h)": 291, "PRODUTIVIDADE TERNO LIQUIDA (mt/h)": 351, "5YP": 667, "Tempo PORT OPERATOR": 3.37, "Tempo WORKING": 39.33, "Tempo WEATHER": 1.42, "Tempo OWNER": 3.78, "Tempo SHIPPER": 4.1, "IMPACTOS PORT OPERATOR tons/h": 43.47, "IMPACTOS WEATHER tons/h": 18.29, "IMPACTOS OWNER tons/h": 48.85, "IMPACTOS SHIPPER tons/h": 52.94}]};
+const META_PTB = 333;
+DATA.summary.meta_turno_bruta = META_PTB;
+DATA.ships.forEach(ship => {
+  ship.meta_turno_bruta = META_PTB;
+});
+const RESPONSIBLES = ["ALL","WEATHER","OWNER","PORT OPERATOR","SHIPPER"];
+const respClass = (v) => {
+  const k = String(v || '').replace(/\s/g,'').toLowerCase();
+  return k === 'portoperator' ? 'portoperator' : k;
+};
+const fmtInt = (n) => new Intl.NumberFormat('pt-BR', {maximumFractionDigits:0}).format(Math.round(Number(n || 0)));
+const fmt1 = (n) => new Intl.NumberFormat('pt-BR', {minimumFractionDigits:1, maximumFractionDigits:1}).format(Number(n || 0));
+const fmtSigned = (n) => `${Number(n||0) >= 0 ? '+' : '-'}${fmt1(Math.abs(Number(n||0)))}`;
+const fmtHHMM = (hours) => {
+  const mins = Math.round(Number(hours || 0) * 60);
+  const hh = String(Math.floor(mins/60)).padStart(2,'0');
+  const mm = String(mins % 60).padStart(2,'0');
+  return `${hh}:${mm}`;
+};
+const vesselData = (vessel) => encodeURIComponent(vessel);
+const vesselFilter = document.getElementById('vesselFilter');
+const respFilter = document.getElementById('respFilter');
+const resetVessels = document.getElementById('resetVessels');
+const kpiGrid = document.getElementById('kpiGrid');
+
+function setKpiGridMode(isSingleVessel) {
+  if (!kpiGrid) return;
+  kpiGrid.classList.toggle('mode-vessel', isSingleVessel);
+  kpiGrid.classList.toggle('mode-consolidated', !isSingleVessel);
+}
+
+function initFilters() {
+  vesselFilter.innerHTML = '<option value="ALL">Todos os navios</option>' + DATA.ships.map(s => `<option value="${s.vessel}">${s.vessel}</option>`).join('');
+  respFilter.innerHTML = RESPONSIBLES.map(r => `<option value="${r}">${r === 'ALL' ? 'Todos os responsáveis' : r}</option>`).join('');
+  document.getElementById('subtitlePeriod').textContent = `Período analisado: ${new Date(DATA.summary.period_start).toLocaleDateString('pt-BR')} a ${new Date(DATA.summary.period_end).toLocaleDateString('pt-BR')}. Leitura consolidada da operação por navio, com foco principal em produtividade terno bruta, comparação com a meta e principais ofensores por responsável.`;
+  document.getElementById('kpiMetaPTB').textContent = `${fmtInt(META_PTB)} mt/h`;
+}
+
+function getFilteredShips() {
+  const vessel = vesselFilter.value;
+  return vessel === 'ALL' ? DATA.ships.slice() : DATA.ships.filter(s => s.vessel === vessel);
+}
+function getOffenderRows(ships) {
+  const resp = respFilter.value;
+  const rows = [];
+  ships.forEach(ship => {
+    ship.rank_hours.forEach(r => {
+      if (resp !== 'ALL' && r.responsible !== resp) return;
+      rows.push({
+        vessel: ship.vessel,
+        responsible: r.responsible,
+        hours: Number(r.hours || 0),
+        impact_tph: Number((ship.rank_impact.find(x => x.responsible === r.responsible) || {impact_tph:0}).impact_tph || 0),
+        causes: r.causes || []
+      });
+    });
+  });
+  return rows;
+}
+function aggregateByResponsible(rows) {
+  const map = new Map();
+  rows.forEach(r => {
+    const cur = map.get(r.responsible) || {responsible:r.responsible, hours:0, impact_tph:0};
+    cur.hours += r.hours;
+    cur.impact_tph += r.impact_tph;
+    map.set(r.responsible, cur);
+  });
+  return Array.from(map.values());
+}
+function svgBarChart(items, valueKey, options={}) {
+  const width = options.width || 760, rowH = options.rowH || 44, left = options.left || 175, right = options.right || 112, top = 18, bottom = 16;
+  const height = top + bottom + Math.max(items.length,1) * rowH;
+  const max = Math.max(...items.map(d => Number(d[valueKey] || 0)), 1);
+  const colors = {WEATHER:'#9CCB3B', OWNER:'#1FA6B6', 'PORT OPERATOR':'#0B3A53', SHIPPER:'#4FB6D3'};
+  const format = options.format || ((v) => v);
+  let bars = '';
+  items.forEach((d, i) => {
+    const y = top + i * rowH;
+    const w = ((width - left - right) * Number(d[valueKey] || 0)) / max;
+    const label = String(format(d[valueKey]));
+    const labelWidth = Math.max(46, label.length * 6.6);
+    const outsideX = left + w + 8;
+    const fitsOutside = outsideX + labelWidth <= width;
+    const labelX = fitsOutside ? outsideX : Math.max(left + labelWidth + 8, left + w - 8);
+    const labelAnchor = fitsOutside ? 'start' : 'end';
+    const labelFill = fitsOutside ? '#17384A' : '#FFFFFF';
+    bars += `
+      <text x="0" y="${y+18}" fill="#17384A" font-size="13" font-weight="700">${d.responsible}</text>
+      <rect x="${left}" y="${y}" width="${width-left-right}" height="20" rx="10" fill="#EDF4F7"></rect>
+      <rect x="${left}" y="${y}" width="${w}" height="20" rx="10" fill="${colors[d.responsible] || '#4FB6D3'}"></rect>
+      <text x="${labelX}" y="${y+15}" fill="${labelFill}" font-size="12" text-anchor="${labelAnchor}">${label}</text>
+    `;
+  });
+  return `<svg viewBox="0 0 ${width} ${height}" width="100%">${bars}</svg>`;
+}
+function svgVesselChart(ships) {
+  const width = 1560, rowH = 44, left = 305, right = 120, top = 18, bottom = 16;
+  const height = top + bottom + Math.max(ships.length,1) * rowH;
+  const max = Math.max(...ships.map(d => Number(d.prod_turno_bruta || 0)), Number(ships[0]?.meta_turno_bruta || DATA.summary.meta_turno_bruta), 1);
+  let bars = '';
+  ships.forEach((d, i) => {
+    const y = top + i * rowH;
+    const w = ((width - left - right) * Number(d.prod_turno_bruta || 0)) / max;
+    const xTarget = left + ((width - left - right) * Number(d.meta_turno_bruta || DATA.summary.meta_turno_bruta)) / max;
+    bars += `
+      <text class="vessel-link" data-vessel="${vesselData(d.vessel)}" x="0" y="${y+18}" font-size="13" font-weight="700">${d.vessel}</text>
+      <rect x="${left}" y="${y}" width="${width-left-right}" height="20" rx="10" fill="#EDF4F7"></rect>
+      <rect x="${left}" y="${y}" width="${w}" height="20" rx="10" fill="${Number(d.prod_turno_bruta||0) >= Number(d.meta_turno_bruta||DATA.summary.meta_turno_bruta) ? '#9CCB3B' : '#1FA6B6'}"></rect>
+      <line x1="${xTarget}" y1="${y-5}" x2="${xTarget}" y2="${y+25}" stroke="#FF8A00" stroke-width="4.5" stroke-dasharray="6 4" stroke-linecap="round"></line>
+      <text x="${left + w + 8}" y="${y+15}" fill="#17384A" font-size="12">${fmtInt(d.prod_turno_bruta)} mt/h</text>
+    `;
+  });
+  return `<svg viewBox="0 0 ${width} ${height}" width="100%">${bars}</svg>`;
+}
+function renderKPIs(ships) {
+  const count = ships.length;
+  const vol = ships.reduce((a,b)=>a+Number(b.volume||0),0);
+  const totalHours = ships.reduce((a,b)=>a+Number(b.tempo_operacao||0),0);
+  const liquidHours = ships.reduce((a,b)=>a+(Number(b.prod_liquida||0) ? Number(b.volume||0) / Number(b.prod_liquida||0) : 0),0);
+  const weightedPB = totalHours ? vol / totalHours : 0;
+  const weightedPL = liquidHours ? vol / liquidHours : 0;
+  const avgPTB = count ? ships.reduce((a,b)=>a+Number(b.prod_turno_bruta||0),0) / count : 0;
+  const avgPTL = count ? ships.reduce((a,b)=>a+Number(b.prod_turno_liquida||0),0) / count : 0;
+  const gap = avgPTB - META_PTB;
+
+  document.getElementById('kpiShips').textContent = fmtInt(count);
+  document.getElementById('kpiVolume').textContent = fmtInt(vol) + ' mt';
+  document.getElementById('kpiPTB').textContent = fmt1(avgPTB) + ' mt/h';
+  document.getElementById('kpiPTL').textContent = fmt1(avgPTL) + ' mt/h';
+  document.getElementById('kpiPB').textContent = fmt1(weightedPB) + ' mt/h';
+  document.getElementById('kpiPL').textContent = fmt1(weightedPL) + ' mt/h';
+  document.getElementById('kpiGapPTB').textContent = `${gap >= 0 ? 'Acima da meta em ' : 'Gap para a meta de '}${fmtSigned(gap)} mt/h`;
+
+  const tempoCard = document.getElementById('tempoOperacaoCard');
+  const tempoValue = document.getElementById('kpiTempoOperacao');
+  const isSingleVessel = count === 1;
+  setKpiGridMode(isSingleVessel);
+
+  if (isSingleVessel) {
+    tempoCard.style.display = '';
+    tempoValue.textContent = fmtHHMM(ships[0].tempo_operacao);
+  } else {
+    tempoCard.style.display = 'none';
+    tempoValue.textContent = '-';
+  }
+}
+
+function renderExecutiveSummary(ships) {
+  const target = META_PTB;
+  const sorted = ships.slice().sort((a,b)=>b.prod_turno_bruta-a.prod_turno_bruta);
+  const best = sorted[0];
+  const worst = sorted[sorted.length-1];
+  const rows = aggregateByResponsible(getOffenderRows(ships));
+  const byHours = rows.slice().sort((a,b)=>b.hours-a.hours)[0];
+  const byImpact = rows.slice().sort((a,b)=>b.impact_tph-a.impact_tph)[0];
+  const el = document.getElementById('execSummary');
+  el.innerHTML = `
+    <div class="summary-item">
+      <div class="label">Melhor resultado em PTB</div>
+      <div class="value">${best ? best.vessel : '-'}<\/div>
+      <div class="detail">${best ? `${fmtInt(best.prod_turno_bruta)} mt/h · ${best.prod_turno_bruta >= target ? 'acima' : 'abaixo'} da meta` : '-'}<\/div>
+    <\/div>
+    <div class="summary-item">
+      <div class="label">Ponto de atenção</div>
+      <div class="value">${worst ? worst.vessel : '-'}<\/div>
+      <div class="detail">${worst ? `${fmtInt(worst.prod_turno_bruta)} mt/h · gap de ${fmtSigned(worst.prod_turno_bruta - target)} mt/h` : '-'}<\/div>
+    <\/div>
+    <div class="summary-item">
+      <div class="label">Principal ofensor consolidado</div>
+      <div class="value">${byHours ? byHours.responsible : '-'}<\/div>
+      <div class="detail">${byHours ? `${fmtHHMM(byHours.hours)} por horas · ${byImpact ? byImpact.responsible : '-'} em impacto (${byImpact ? fmt1(byImpact.impact_tph) : '-'} mt/h)` : '-'}<\/div>
+    <\/div>`;
+}
+function renderOffenderCharts(ships) {
+  const rows = getOffenderRows(ships);
+  const agg = aggregateByResponsible(rows).sort((a,b)=>b.hours-a.hours);
+  const aggImpact = aggregateByResponsible(rows).sort((a,b)=>b.impact_tph-a.impact_tph);
+  document.getElementById('chartHours').innerHTML = svgBarChart(agg, 'hours', {format: fmtHHMM});
+  document.getElementById('chartImpact').innerHTML = svgBarChart(aggImpact, 'impact_tph', {format: (v)=>fmt1(v)+' mt/h'});
+}
+function responsibleTime(ship, responsible) {
+  const item = ship.rank_hours.find(r => r.responsible === responsible);
+  return item ? fmtHHMM(item.hours) : '-';
+}
+function vesselButton(vessel) {
+  return `<button type="button" class="vessel-link" data-vessel="${vesselData(vessel)}">${vessel}</button>`;
+}
+function ptbValue(value) {
+  const cls = Number(value || 0) >= META_PTB ? 'ptb-good' : 'ptb-bad';
+  return `<span class="${cls}">${fmtInt(value)} mt/h</span>`;
+}
+function selectVessel(vessel) {
+  if (!DATA.ships.some(ship => ship.vessel === vessel)) return;
+  vesselFilter.value = vessel;
+  renderAll();
+}
+function renderDetail(ships) {
+  const head = document.getElementById('detailHead');
+  const body = document.getElementById('detailBody');
+  const table = document.getElementById('detailTable');
+  const title = document.getElementById('detailTitle');
+  const hint = document.getElementById('detailHint');
+  const resp = respFilter.value;
+  if (ships.length === 1) {
+    table.className = '';
+    const ship = ships[0];
+    title.textContent = 'Visão detalhada por responsável e causa';
+    hint.textContent = 'Leitura aprofundada, com ranking por responsável e detalhamento das principais causas.';
+    head.innerHTML = '<tr><th>Responsável</th><th class="num">Tempo de parada</th><th class="num">Impacto (mt/h)</th><th>Principais causas</th></tr>';
+    let rows = ship.rank_hours;
+    if (resp !== 'ALL') rows = rows.filter(r => r.responsible === resp);
+    body.innerHTML = rows.map(r => {
+      const impact = (ship.rank_impact.find(x => x.responsible === r.responsible) || {impact_tph:0}).impact_tph;
+      const causes = (r.causes || []).map(c => `${c.cause} (${fmtHHMM(c.hours)} | ${fmt1(c.impact_tph)} mt/h)`).join('<br>');
+      return `<tr>
+        <td><span class="tag ${respClass(r.responsible)}">${r.responsible}</span></td>
+        <td class="num">${fmtHHMM(r.hours)}</td>
+        <td class="num">${fmt1(impact)} mt/h</td>
+        <td>${causes || '-'}</td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="4">Nenhum registro para o filtro atual.</td></tr>';
+  } else {
+    table.className = 'summary-table';
+    title.textContent = 'Visão consolidada por navio';
+    const responsibles = RESPONSIBLES.filter(r => r !== 'ALL');
+    head.innerHTML = `<tr><th>Navio</th><th class="num">Prod. bruta</th><th class="num">Prod. líquida</th><th class="num">Prod. terno bruta</th><th class="num">Prod. terno líquida</th>${responsibles.map(r => `<th>${r}</th>`).join('')}</tr>`;
+    const sortedShips = ships.slice().sort((a,b)=>Number(b.prod_turno_bruta||0)-Number(a.prod_turno_bruta||0));
+    body.innerHTML = sortedShips.map(ship => {
+      return `<tr>
+        <td>${vesselButton(ship.vessel)}</td>
+        <td class="num">${fmtInt(ship.prod_bruta)} mt/h</td>
+        <td class="num">${fmtInt(ship.prod_liquida)} mt/h</td>
+        <td class="num">${ptbValue(ship.prod_turno_bruta)}</td>
+        <td class="num">${fmtInt(ship.prod_turno_liquida)} mt/h</td>
+        ${responsibles.map(r => `<td>${responsibleTime(ship, r)}</td>`).join('')}
+      </tr>`;
+    }).join('');
+  }
+}
+function renderAll() {
+  const ships = getFilteredShips();
+  renderKPIs(ships);
+  renderExecutiveSummary(ships);
+  document.getElementById('chartPTB').innerHTML = svgVesselChart(ships.slice().sort((a,b)=>b.prod_turno_bruta-a.prod_turno_bruta));
+  renderOffenderCharts(ships);
+  renderDetail(ships);
+}
+
+initFilters();
+vesselFilter.addEventListener('change', renderAll);
+respFilter.addEventListener('change', renderAll);
+resetVessels.addEventListener('click', () => {
+  vesselFilter.value = 'ALL';
+  respFilter.value = 'ALL';
+  renderAll();
+});
+document.addEventListener('click', (event) => {
+  const target = event.target instanceof Element ? event.target.closest('.vessel-link') : null;
+  if (!target) return;
+  selectVessel(decodeURIComponent(target.getAttribute('data-vessel') || ''));
+});
+renderAll();
+</script>
+</body>
+</html>
